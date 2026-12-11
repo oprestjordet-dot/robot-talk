@@ -1,0 +1,19 @@
+
+services:
+  - type: web
+    name: pixel-bott
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_NUMBER
+        sync: false
+      - key: OWNER_PHONE
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
