@@ -1,0 +1,405 @@
+# 
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL BOTT</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#101522;
+  color:white;
+}
+header {
+  background:#19243a;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #34415c;
+}
+.logo {font-size:25px;font-weight:bold;color:#65baff;}
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 17px;
+  background:#3289ed;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  margin:4px;
+}
+button:hover {background:#1768c5;}
+.secondary {background:#34415c;}
+input,select {
+  padding:12px;
+  border-radius:9px;
+  border:1px solid #53617a;
+  background:#202c42;
+  color:white;
+  width:100%;
+  margin:6px 0 14px;
+}
+.layout {display:flex;min-height:calc(100vh - 65px);}
+aside {
+  width:220px;
+  padding:15px;
+  background:#19243a;
+}
+aside button {width:100%;margin:7px 0;}
+main {flex:1;padding:20px;min-width:0;}
+.panel {
+  background:#19243a;
+  border:1px solid #34415c;
+  border-radius:15px;
+  padding:18px;
+  margin-bottom:15px;
+}
+#chat {
+  height:55vh;
+  min-height:260px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.message {
+  padding:12px;
+  border-radius:12px;
+  max-width:85%;
+  line-height:1.5;
+}
+.bot {background:#293954;align-self:flex-start;}
+.user {background:#286fc0;align-self:flex-end;}
+.chatbar {display:flex;gap:8px;}
+.chatbar input {margin:0;}
+.page {display:none;}
+.page.active {display:block;}
+.phone {
+  width:210px;
+  height:390px;
+  border:8px solid #68758b;
+  border-radius:30px;
+  margin:20px auto;
+  position:relative;
+  background:linear-gradient(145deg,#263c58,#080e19);
+  overflow:hidden;
+  box-shadow:0 10px 35px #0008;
+}
+.phone-screen {
+  background:linear-gradient(145deg,#9edbff,#3568a5);
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#10243d;
+  font-size:23px;
+  font-weight:bold;
+}
+.camera-area {
+  background:#111a29;
+  border-radius:16px;
+  padding:9px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  width:105px;
+  position:absolute;
+  top:15px;
+  left:12px;
+}
+.lens {
+  width:25px;height:25px;
+  border-radius:50%;
+  background:radial-gradient(circle,#70a9db 0 20%,#17283c 35% 65%,#080b12 70%);
+  border:2px solid #71849a;
+}
+.flash {
+  width:12px;height:12px;
+  border-radius:50%;
+  background:#fff5c5;
+  margin:auto 3px;
+}
+#builder {max-width:750px;margin:auto;}
+#gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+.saved {background:#263650;padding:14px;border-radius:12px;}
+.saved .phone {transform:scale(.65);margin:-45px auto -45px;}
+.modal {
+  position:fixed;inset:0;background:#000b;
+  display:none;align-items:center;justify-content:center;
+  padding:15px;z-index:10;
+}
+.modal-content {
+  background:#19243a;padding:25px;border-radius:18px;
+  max-width:430px;width:100%;
+}
+@media(max-width:650px) {
+  .layout {display:block;}
+  aside {width:100%;display:flex;flex-wrap:wrap;}
+  aside button {width:auto;flex:1;}
+  main {padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🤖 PIXEL BOTT</div>
+  <span>Din egen AI-robot</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <button onclick="showPage('chatPage')">💬 CHAT</button>
+    <button onclick="showPage('gamePage')">🎮 SPILL</button>
+    <button onclick="openYoutube()">▶ GÅ TIL YOUTUBE / GUTTE GRUPPEN</button>
+  </aside>
+
+  <main>
+    <section id="chatPage" class="page active">
+      <div class="panel">
+        <h2>🤖 Pixel Bot</h2>
+        <p>Hei! Jeg er Pixel Bot. Hva lurer du på?</p>
+      </div>
+      <div class="panel" id="chat">
+        <div class="message bot">
+          Hei! Velkommen til PIXEL BOTT! 👋
+          Hva kan jeg hjelpe deg med?
+        </div>
+      </div>
+      <div class="chatbar">
+        <input id="chatInput" placeholder="Skriv til Pixel Bot..."
+          onkeydown="if(event.key==='Enter')sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </section>
+
+    <section id="gamePage" class="page">
+      <div id="builder">
+        <div class="panel">
+          <h2>📱 Telefonbygger</h2>
+          <p>Lag din egen telefon!</p>
+          <div style="display:flex;justify-content:flex-end">
+            <button onclick="openEditor()">＋</button>
+            <button class="secondary" onclick="showGallery()">📺</button>
+          </div>
+          <div id="mainPhone"></div>
+          <p style="text-align:center;color:#b9c8df">
+            Trykk + for å lage en ny telefon.
+          </p>
+        </div>
+      </div>
+
+      <div id="editor" class="panel" style="display:none">
+        <h2>Design telefonen din</h2>
+
+        <label>Telefonfarge</label>
+        <select id="phoneColor" onchange="updatePreview()">
+          <option value="#202b3b">Svart</option>
+          <option value="#e1e5ed">Sølv</option>
+          <option value="#2767ad">Blå</option>
+          <option value="#b52c49">Rød</option>
+          <option value="#6b4a99">Lilla</option>
+          <option value="#32836a">Grønn</option>
+          <option value="#e2ad55">Gull</option>
+        </select>
+
+        <label>Antall kameraer</label>
+        <select id="cameraCount" onchange="updatePreview()">
+          <option>1</option><option>2</option>
+          <option selected>3</option><option>4</option>
+          <option>5</option>
+        </select>
+
+        <label>Blits</label>
+        <select id="flashChoice" onchange="updatePreview()">
+          <option value="yes">Ja</option>
+          <option value="no">Nei</option>
+        </select>
+
+        <label>Zoom</label>
+        <select id="zoomChoice">
+          <option>Ingen zoom</option>
+          <option>2x zoom</option>
+          <option>5x zoom</option>
+          <option>10x zoom</option>
+          <option>20x zoom</option>
+          <option>50x zoom</option>
+        </select>
+
+        <h3>Forhåndsvisning</h3>
+        <div id="preview"></div>
+
+        <label>Navn på telefonen</label>
+        <input id="phoneName" placeholder="Skriv telefonens navn">
+
+        <button onclick="producePhone()">PRODUSER</button>
+        <button class="secondary" onclick="closeEditor()">Tilbake</button>
+      </div>
+
+      <div id="galleryPage" style="display:none">
+        <div class="panel">
+          <h2>📺 Mine telefoner</h2>
+          <div id="gallery"></div>
+          <button class="secondary" onclick="backToBuilder()">Tilbake</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="welcome">
+  <div class="modal-content">
+    <h2>🤖 Hei! Velkommen til PIXEL BOTT!</h2>
+    <p>Har du abonnert på Gutte gruppen på YouTube?</p>
+    <button onclick="closeWelcome()">Ja! 👍</button>
+    <button class="secondary" onclick="closeWelcome()">Ikke ennå</button>
+    <button class="secondary" onclick="openYoutube()">Gå til YouTube</button>
+  </div>
+</div>
+
+<script>
+let phones = JSON.parse(localStorage.getItem("pixelPhones") || "[]");
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("editor").style.display="none";
+  document.getElementById("galleryPage").style.display="none";
+  document.getElementById("builder").style.display="block";
+}
+
+function openYoutube() {
+  window.open(
+    "https://www.youtube.com/results?search_query=Gutte+gruppen",
+    "_blank"
+  );
+}
+
+function closeWelcome() {
+  document.getElementById("welcome").style.display="none";
+}
+
+function sendMessage() {
+  const input=document.getElementById("chatInput");
+  const message=input.value.trim();
+  if(!message)return;
+
+  const chat=document.getElementById("chat");
+  const user=document.createElement("div");
+  user.className="message user";
+  user.textContent=message;
+  chat.appendChild(user);
+  input.value="";
+
+  const reply=document.createElement("div");
+  reply.className="message bot";
+  reply.textContent="Takk for meldingen! Jeg er Pixel Bot. Dette er en første demo. En AI-tilkobling må legges til for at jeg skal kunne svare intelligent på alle slags spørsmål.";
+  chat.appendChild(reply);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function openEditor() {
+  document.getElementById("builder").style.display="none";
+  document.getElementById("galleryPage").style.display="none";
+  document.getElementById("editor").style.display="block";
+  updatePreview();
+}
+
+function closeEditor() {
+  document.getElementById("editor").style.display="none";
+  document.getElementById("builder").style.display="block";
+}
+
+function phoneHTML(color,count,flash) {
+  let lenses="";
+  for(let i=0;i<count;i++) lenses+='<div class="lens"></div>';
+  if(flash) lenses+='<div class="flash"></div>';
+
+  return `
+    <div class="phone" style="border-color:${color}">
+      <div class="phone-screen">
+        <div class="camera-area">${lenses}</div>
+        <span>PIXEL</span>
+      </div>
+    </div>`;
+}
+
+function updatePreview() {
+  const color=document.getElementById("phoneColor").value;
+  const count=Number(document.getElementById("cameraCount").value);
+  const flash=document.getElementById("flashChoice").value==="yes";
+  document.getElementById("preview").innerHTML=phoneHTML(color,count,flash);
+}
+
+function producePhone() {
+  const name=document.getElementById("phoneName").value.trim();
+  if(!name) {
+    alert("Du må skrive et navn på telefonen!");
+    return;
+  }
+
+  const phone={
+    name,
+    color:document.getElementById("phoneColor").value,
+    cameras:Number(document.getElementById("cameraCount").value),
+    flash:document.getElementById("flashChoice").value==="yes",
+    zoom:document.getElementById("zoomChoice").value
+  };
+
+  phones.push(phone);
+  localStorage.setItem("pixelPhones",JSON.stringify(phones));
+
+  alert("🎉 "+name+" er produsert og lagret!");
+  document.getElementById("phoneName").value="";
+  closeEditor();
+  showGallery();
+}
+
+function showGallery() {
+  document.getElementById("builder").style.display="none";
+  document.getElementById("editor").style.display="none";
+  document.getElementById("galleryPage").style.display="block";
+
+  const gallery=document.getElementById("gallery");
+  gallery.innerHTML="";
+
+  if(phones.length===0) {
+    gallery.innerHTML="<p>Du har ikke laget noen telefoner ennå.</p>";
+    return;
+  }
+
+  phones.forEach((p,index)=>{
+    const card=document.createElement("div");
+    card.className="saved";
+    card.innerHTML=`
+      <h3></h3>
+      ${phoneHTML(p.color,p.cameras,p.flash)}
+      <p>Kameraer: ${p.cameras}</p>
+      <p>Blits: ${p.flash?"Ja":"Nei"}</p>
+      <p>Zoom: ${p.zoom}</p>
+      <button class="secondary">Slett</button>
+    `;
+    card.querySelector("h3").textContent=p.name;
+    card.querySelector("button").onclick=()=>{
+      phones.splice(index,1);
+      localStorage.setItem("pixelPhones",JSON.stringify(phones));
+      showGallery();
+    };
+    gallery.appendChild(card);
+  });
+}
+
+function backToBuilder() {
+  document.getElementById("galleryPage").style.display="none";
+  document.getElementById("builder").style.display="block";
+}
+
+document.getElementById("welcome").style.display="flex";
+</script>
+</body>
+</html>
+-bott
