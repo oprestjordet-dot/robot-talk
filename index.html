@@ -3,455 +3,493 @@
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROBOT TALK</title>
 <style>
-:root{--bg:#101116;--panel:#191b24;--panel2:#222531;--text:#f4f4f6;--muted:#a4a7b4;--accent:#8067ff;--border:#303341}
+:root{--bg:#10131b;--panel:#191e29;--panel2:#222938;--text:#f4f6fb;--muted:#9ba7ba;--blue:#3987ff;--red:#f04444;--line:#30394a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:white}
-button.secondary{background:var(--panel2);border:1px solid var(--border)}
-button.danger{background:#9d343d}
-input,select{background:#11131a;color:white;border:1px solid var(--border);padding:12px;border-radius:9px;width:100%;margin:5px 0}
-#app{display:flex;min-height:100vh}
-aside{width:245px;background:#171820;border-right:1px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:8px}
-.logo{font-size:22px;font-weight:bold;padding:12px 4px 22px}
-.nav{width:100%;text-align:left;background:transparent;color:#ddd;border:1px solid transparent}
-.nav:hover,.nav.active{background:var(--panel2);border-color:var(--border)}
-#ownerNav{border-top:1px solid var(--border);padding-top:12px;margin-top:8px}
-main{flex:1;min-width:0;padding:24px;max-width:1200px;margin:auto;width:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:bold}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}
+button.danger{background:#a8323b}
+input,select,textarea{background:#101722;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;margin:5px 0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;flex-shrink:0;background:#151a24;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:9px}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px;text-align:center;padding:12px 0 22px;white-space:nowrap}
+.logo .robot{color:var(--red)}.logo .talk{color:#3987ff}
+.logo sup{font-size:9px;color:white;vertical-align:top;margin-left:2px}
+.nav{width:100%;text-align:left;background:transparent;color:#dce4f2;border:1px solid transparent}
+.nav:hover,.nav.active{background:#273247;border-color:#35445d}
+.nav small{color:var(--muted);font-weight:normal}
+.sidebar-bottom{margin-top:auto}
+.main{flex:1;min-width:0;padding:25px;max-width:1400px;margin:0 auto;width:100%}
 .page{display:none}.page.active{display:block}
-h1{font-size:27px;margin-top:0}h2{font-size:20px}
-.muted{color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin:12px 0}
+h1{margin:0 0 8px;font-size:27px}h2{font-size:20px}
+.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:13px 0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
-.chatbox{height:55vh;min-height:300px;overflow:auto;background:#151720;border:1px solid var(--border);border-radius:14px;padding:15px}
-.msg{padding:12px 14px;border-radius:13px;margin:9px 0;max-width:85%;white-space:pre-wrap}
-.me{background:#5142a8;margin-left:auto}.bot{background:#292c38}
-.chatinput{display:flex;gap:8px;margin-top:10px}.chatinput input{flex:1}
+.chat-layout{max-width:850px;margin:auto;display:flex;flex-direction:column;min-height:75vh}
+.messages{flex:1;overflow:auto;padding:10px 0}
+.message{padding:13px 15px;border-radius:14px;margin:10px 0;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.message.user{background:#244b81;margin-left:auto}
+.message.bot{background:var(--panel2);margin-right:auto}
+.chat-input{display:flex;gap:8px;align-items:center;background:var(--panel);padding:10px;border:1px solid var(--line);border-radius:15px}
+.chat-input input{margin:0;flex:1}
+.chat-input button{flex-shrink:0}
+.phone-stage{background:#0b1018;border:1px solid var(--line);border-radius:18px;padding:20px;min-height:420px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.phone{width:205px;height:365px;border:8px solid #555;border-radius:30px;background:#252b38;position:relative;box-shadow:0 15px 45px #0008;touch-action:none}
+.phone.back{background:#343c4d}
+.phone.front:after{content:"";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:65px;height:5px;border-radius:9px;background:#8992a3}
+.phone-object{position:absolute;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;justify-content:center}
+.lens{border:5px solid #111;background:#171b23;border-radius:50%;box-shadow:inset 0 0 0 3px #8793a6}
+.lens.square{border-radius:8px}.lens.oval{border-radius:50%}.lens.pill{border-radius:30px}
+.flash{background:#ffe9a8;border:3px solid #b7a36f;border-radius:50%}
+.selected{outline:2px dashed var(--blue);outline-offset:3px}
+.phone-brand{position:absolute;top:52%;width:100%;text-align:center;color:#bfc8d8;font-size:14px}
+.object-list{display:flex;gap:7px;flex-wrap:wrap}
+.object-list button{padding:8px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .hidden{display:none!important}
-.phone-preview{width:220px;height:390px;border:8px solid #555;border-radius:32px;margin:15px auto;background:#292b34;position:relative;overflow:hidden}
-.phone-screen{position:absolute;inset:0;background:#ddd}
-.lens{position:absolute;width:35px;height:35px;border:5px solid #111;border-radius:50%;background:#263c59;cursor:move}
-.small{font-size:13px}.account{padding:12px;background:#242733;border-radius:10px;margin:8px 0}
-@media(max-width:700px){#app{display:block}aside{width:100%;padding:10px;display:block;border-right:0;border-bottom:1px solid var(--border)}.logo{padding:8px}.nav{width:auto;margin:3px;padding:9px;font-size:13px}#ownerNav{padding-top:7px}main{padding:14px}.chatbox{height:52vh}}
+.notice{background:#172b43;border:1px solid #315a83;padding:12px;border-radius:12px;color:#d5e8ff}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+label{display:block;color:var(--muted);font-size:13px;margin-top:9px}
+@media(max-width:700px){
+ .app{display:block}.sidebar{width:100%;position:relative;padding:8px;display:block;border-right:0;border-bottom:1px solid var(--line)}
+ .logo{padding:8px;font-size:23px}
+ .nav-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+ .nav{font-size:12px;text-align:center;padding:10px 4px}
+ .sidebar-bottom{display:flex;gap:5px;margin-top:5px}
+ .sidebar-bottom .nav{flex:1}
+ .main{padding:15px}
+ .chat-layout{min-height:65vh}
+}
 </style>
 </head>
 <body>
-<div id="app">
-<aside>
- <div class="logo">🤖 ROBOT TALK</div>
- <button class="nav active" data-page="chat">💬 Chat</button>
- <button class="nav" data-page="spill">🎮 SPILL</button>
- <button class="nav" data-page="duell">🏆 PIXEL DUELL</button>
- <button class="nav" data-page="vinnere">🥇 VINNERE</button>
- <button class="nav" data-page="pluss">⭐ PLUSS</button>
- <button class="nav" data-page="konto">👤 Konto</button>
- <button class="nav" data-page="dfg">🔐 DfG</button>
- <div id="ownerNav" class="hidden">
-  <p class="muted small">EIERFUNKSJONER</p>
-  <button class="nav" data-page="rafel">👁 Rafel</button>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo"><span class="robot">ROBOT</span> <span class="talk">TALK</span><sup>TM</sup></div>
+ <div class="nav-wrap">
+  <button class="nav active" data-page="chat">💬 Chat</button>
+  <button class="nav" data-page="spill">📱 SPILL</button>
+  <button class="nav" data-page="duell">🏆 PIXEL DUELL</button>
+  <button class="nav" data-page="vinnere">🥇 VINNERE</button>
+  <button class="nav" data-page="pluss">⭐ PLUSS</button>
+  <button class="nav" data-page="konto">👤 Konto</button>
+  <button class="nav" data-page="dfg">🔐 DfG</button>
+ </div>
+ <div id="ownerNav" class="sidebar-bottom hidden">
+  <button class="nav" data-page="rafel">📋 Rafel</button>
   <button class="nav" data-page="fistrix">⚙️ Fistrix</button>
  </div>
- <div style="margin-top:auto;padding-top:20px" class="muted small">ROBOT TALK</div>
 </aside>
 
-<main>
+<main class="main">
 <section id="chat" class="page active">
- <h1>Chat</h1>
- <p class="muted">Snakk med PIXEL BOTT.</p>
- <div id="messages" class="chatbox">
-  <div class="msg bot">Hei! Jeg er PIXEL BOTT. Hva vil du snakke om?</div>
- </div>
- <div class="chatinput">
-  <input id="chatText" placeholder="Skriv en melding..." onkeydown="if(event.key==='Enter')sendChat()">
-  <button onclick="sendChat()">Send</button>
+ <div class="chat-layout">
+  <div>
+   <h1>Chat</h1>
+   <p class="muted">Snakk med PIXEL BOTT.</p>
+   <button class="secondary" onclick="newChat()">＋ Ny chat</button>
+  </div>
+  <div id="messages" class="messages">
+   <div class="message bot">Hei! Jeg er PIXEL BOTT. Hva vil du snakke om?</div>
+  </div>
+  <div class="chat-input">
+   <input id="chatText" placeholder="Skriv en melding..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button onclick="sendMessage()">Send</button>
+  </div>
+  <p class="muted" style="font-size:12px">Dette er en lokal demo. Samtaler deles ikke automatisk med andre brukere.</p>
  </div>
 </section>
 
 <section id="spill" class="page">
- <h1>🎮 SPILL – Bygg din egen telefon</h1>
+ <h1>📱 SPILL – Bygg din egen telefon</h1>
+ <p class="muted">Lag en telefon, flytt kameraene og tilpass detaljene.</p>
  <div class="row">
-  <button onclick="newPhone()">＋ Lag telefon</button>
-  <button class="secondary" onclick="showPhones()">📺 Mine telefoner</button>
+  <button onclick="newPhone()">＋ Ny telefon</button>
+  <button class="secondary" onclick="showSavedPhones()">📺 TV – Mine telefoner</button>
  </div>
- <div class="card">
-  <label>Navn på telefonen</label>
-  <input id="phoneName" placeholder="Skriv telefonnavn">
+ <div id="phoneBuilder" class="card">
+  <label>Navn på telefonen</label><input id="phoneName" placeholder="Min telefon">
   <div class="row">
-   <div><label>Telefonfarge</label><input id="phoneColor" type="color" value="#292b34" oninput="updatePhone()"></div>
-   <div><label>Forside eller bakside</label>
-    <select id="phoneSide" onchange="updatePhone()"><option value="back">Bakside</option><option value="front">Forside</option></select>
+   <div><label>Telefonfarge</label><input type="color" id="phoneColor" value="#343c4d" onchange="updatePhoneStyle()"></div>
+   <div><label>Visning</label><select id="phoneSide" onchange="changeSide()"><option value="back">Bakside</option><option value="front">Forside</option></select></div>
+  </div>
+  <div class="phone-stage"><div id="phone" class="phone back"></div></div>
+  <div class="card">
+   <h2>Kameraer</h2>
+   <div class="row">
+    <div><label>Antall linser (1–10)</label><input id="lensCount" type="number" min="1" max="10" value="3" onchange="setLensCount()"></div>
+    <div><label>Velg linsetype</label><select id="lensType"><option value="round">Rund</option><option value="square">Firkantet</option><option value="oval">Oval</option><option value="pill">Avlang</option></select></div>
+   </div>
+   <button onclick="addLens()">＋ Legg til linse</button>
+   <div id="lensList" class="object-list"></div>
+   <div id="lensSettings" class="hidden">
+    <h3>Valgt linse</h3>
+    <label>Form</label><select id="selectedLensType" onchange="editSelectedLens('type',this.value)"><option value="round">Rund</option><option value="square">Firkantet</option><option value="oval">Oval</option><option value="pill">Avlang</option></select>
+    <label>Størrelse</label><input type="range" min="18" max="85" value="42" oninput="editSelectedLens('size',this.value)">
+    <label>Ringfarge</label><input type="color" value="#111111" onchange="editSelectedLens('ring',this.value)">
+    <button class="danger" onclick="deleteSelected()">Slett valgt linse</button>
    </div>
   </div>
-  <label>Antall kameraer (1–10)</label>
-  <input id="lensCount" type="number" min="1" max="10" value="3" onchange="setLensCount()">
-  <div class="row">
-   <div><label>Kameratype</label><select id="lensShape" onchange="updateSelectedLens()"><option value="round">Rund</option><option value="square">Firkantet</option><option value="oval">Oval</option></select></div>
-   <div><label>Størrelse</label><input id="lensSize" type="range" min="15" max="65" value="35" oninput="updateSelectedLens()"></div>
+  <div class="card">
+   <h2>Blits</h2>
+   <div class="row">
+    <select id="flashType"><option value="round">Rund blits</option><option value="pill">Avlang blits</option><option value="dual">Dobbel LED</option></select>
+    <button onclick="addFlash()">＋ Legg til blits</button>
+   </div>
+   <div id="flashList" class="object-list"></div>
+   <div id="flashSettings" class="hidden">
+    <label>Størrelse</label><input id="flashSize" type="range" min="10" max="55" value="22" oninput="editSelectedFlash('size',this.value)">
+    <label>Farge</label><input id="flashColor" type="color" value="#ffe9a8" onchange="editSelectedFlash('color',this.value)">
+    <button class="danger" onclick="deleteSelected()">Slett valgt blits</button>
+   </div>
   </div>
-  <div class="row">
-   <div><label>Kameraring-farge</label><input id="lensColor" type="color" value="#111111" oninput="updateSelectedLens()"></div>
-   <div><label>Velg kamera</label><select id="selectedLens" onchange="selectLens()"></select></div>
-  </div>
-  <p class="muted small">Dra kameraene på telefonen for å flytte dem. Velg ett kamera for å endre størrelse og ringfarge.</p>
-  <div class="phone-preview" id="phonePreview"></div>
-  <div class="row">
-   <button onclick="addFlash()">＋ Legg til / flytt blitz</button>
-   <button onclick="savePhone()">PRODUSER</button>
-  </div>
-  <div id="phoneStatus" class="muted small"></div>
+  <button onclick="savePhone()">PRODUSER – Lagre telefon</button>
+  <p class="muted">Tips: Dra kameraene og blitsene rundt på telefonen. Velg ett element for å endre det.</p>
  </div>
- <div id="savedPhones"></div>
+ <div id="savedPhones" class="card hidden"><h2>📺 Lagrede telefoner</h2><div id="savedPhoneList"></div></div>
 </section>
 
 <section id="duell" class="page">
  <h1>🏆 PIXEL DUELL</h1>
- <p class="muted">Velg en sesongduell.</p>
- <div class="card">
-  <label>Sesong</label>
-  <select id="duelSeason">
-   <option>Høst-duell</option><option>Jule-duell</option>
-   <option>Påske-duell</option><option>Sommer-duell</option>
-  </select>
-  <div class="row">
-   <div><label>Skole</label><input id="school" placeholder="Skolens navn"></div>
-   <div><label>Klasse</label><input id="className" placeholder="For eksempel 8A"></div>
-  </div>
-  <button onclick="startQuiz()">Start dagens quiz</button>
+ <p class="muted">Fire sesongdueller med quiz over 10 dager.</p>
+ <div class="grid">
+  <div class="card"><h2>🍂 Høst-duell</h2><p>Høst og Halloween-tema.</p><button onclick="startQuiz('Høst-duell')">Start</button></div>
+  <div class="card"><h2>🎄 Jule-duell</h2><p>Juletema og spørsmål.</p><button onclick="startQuiz('Jule-duell')">Start</button></div>
+  <div class="card"><h2>🐣 Påske-duell</h2><p>Påsketema og spørsmål.</p><button onclick="startQuiz('Påske-duell')">Start</button></div>
+  <div class="card"><h2>☀️ Sommer-duell</h2><p>Sommer før ferien.</p><button onclick="startQuiz('Sommer-duell')">Start</button></div>
  </div>
- <div id="quizArea"></div>
  <div class="card">
-  <h2>Poeng</h2>
-  <p>Opptil 100 poeng per dag. 10 dager gir maksimalt 1000 poeng.</p>
-  <p id="duelScore">Dine poeng: 0</p>
+  <h2>Klasse og skole</h2>
+  <label>Skole</label><input id="school" placeholder="Skriv skolen din">
+  <label>Klasse</label><input id="className" placeholder="For eksempel 8A">
+  <button onclick="saveClass()">Lagre klasse</button>
  </div>
- <p class="muted small">Dette er en lokal demo. Nasjonal konkurranse mellom skoler krever en felles server.</p>
+ <div id="quizBox" class="card hidden"></div>
+ <p class="notice">Poeng og resultater lagres lokalt i denne nettleseren. En ekte nasjonal konkurranse mellom skoler krever en felles server.</p>
 </section>
 
 <section id="vinnere" class="page">
  <h1>🥇 VINNERE</h1>
- <div id="winnersList" class="card">Ingen vinnere er lagt inn ennå.</div>
- <p class="muted small">Vinnerlisten i denne demoen er lokal og deles ikke med andre brukere.</p>
+ <p>Her vises vinnerne som er lagret i denne demoen.</p>
+ <div id="winnersList" class="card">Ingen vinnere registrert ennå.</div>
 </section>
 
 <section id="pluss" class="page">
  <h1>⭐ ROBOT TALK PLUSS</h1>
  <div class="card">
-  <h2>Hva får du med PLUSS?</h2>
-  <p>Planlagt PLUSS-medlemskap: 30 kr per år.</p>
-  <p>Gratisversjon: planlagt grense på 3 bilder og 3 videoer per dag, med videoer på opptil 15 sekunder.</p>
-  <p>PLUSS: planlagt utvidet tilgang, innenfor grensene til tjenestene som leverer funksjonene.</p>
   <h2>Har du abonnert på Gutte gruppen?</h2>
-  <label><input type="checkbox" id="youtubeCheck" style="width:auto"> Jeg bekrefter at jeg har abonnert på Gutte gruppen.</label>
-  <p class="muted small">Avkryssingen verifiserer ikke abonnementet automatisk.</p>
+  <p>Dette er den planlagte PLUSS-ordningen.</p>
+  <label><input type="checkbox" id="youtubeCheck" style="width:auto"> Jeg har abonnert på Gutte gruppen</label>
+  <p><b>Planlagt pris:</b> 30 kr per år.</p>
+  <p><b>Gratis:</b> 3 bilder per dag og 3 videoer per dag, maks 15 sekunder per video.</p>
+  <p><b>PLUSS:</b> Planlagt ubegrenset bruk, innenfor leverandørens grenser.</p>
+  <p class="notice">Betaling og kontroll av YouTube-abonnement er ikke aktivert i denne demoen. Det krever en sikker betalings- og serverløsning.</p>
  </div>
 </section>
 
 <section id="konto" class="page">
  <h1>👤 Konto</h1>
- <div id="loginArea" class="card">
-  <h2>Logg inn</h2>
-  <p class="muted">Du må få brukernavn og kode fra eieren.</p>
-  <label>Brukernavn</label><input id="loginUser" autocomplete="username">
-  <label>Passord / kode</label><input id="loginPass" type="password" autocomplete="current-password">
-  <button onclick="login()">Logg inn</button>
-  <p id="loginStatus" class="muted"></p>
-  <!-- Ingen offentlig opprett konto-funksjon -->
- </div>
- <div id="loggedArea" class="card hidden">
-  <h2>Du er logget inn</h2>
-  <p id="loggedName"></p>
-  <p id="loggedPlus"></p>
-  <button class="secondary" onclick="logout()">Logg ut</button>
+ <div class="card">
+  <div id="loggedOut">
+   <h2>Logg inn</h2>
+   <label>Brukernavn</label><input id="loginUser" placeholder="Brukernavn">
+   <label>Passord / kode</label><input id="loginPass" type="password" placeholder="Passord eller kode">
+   <button onclick="login()">Logg inn</button>
+   <p class="muted">Kontoer opprettes av eieren. Det finnes ingen åpen registrering her.</p>
+  </div>
+  <div id="loggedIn" class="hidden">
+   <h2>Du er logget inn</h2><p id="accountName"></p>
+   <button class="secondary" onclick="logout()">Logg ut</button>
+  </div>
  </div>
 </section>
 
 <section id="dfg" class="page">
  <h1>🔐 DfG</h1>
  <div class="card">
-  <p>Kun eieren kan låse opp eierfunksjonene.</p>
-  <input id="ownerCode" type="password" placeholder="Skriv eierkode">
-  <button onclick="unlockOwner()">Lås opp</button>
-  <p id="ownerStatus" class="muted"></p>
+  <p>Skriv inn eierkoden for å åpne eierområdet.</p>
+  <input id="ownerCode" type="password" placeholder="Eierkode">
+  <button onclick="unlockOwner()">Åpne</button>
+  <p id="ownerMessage" class="muted"></p>
  </div>
+ <p class="notice">Dette er bare en lokal demo. Eierkoden ligger i nettsidens kode og er ikke sikker for en offentlig nettside.</p>
 </section>
 
 <section id="rafel" class="page">
- <h1>👁 Rafel</h1>
- <p>Se alle kontoer og gi brukere gratis PLUSS.</p>
- <div id="rafelAccounts"></div>
+ <h1>📋 Rafel – Kontooversikt</h1>
+ <div class="card"><div id="accountList"></div></div>
 </section>
 
 <section id="fistrix" class="page">
- <h1>⚙️ Fistrix</h1>
+ <h1>⚙️ Fistrix – Opprett konto</h1>
  <div class="card">
-  <h2>Opprett ny konto</h2>
-  <p class="muted">Dette er den eneste siden der kontoer kan opprettes. Bare eieren har tilgang.</p>
-  <label>Nytt brukernavn</label><input id="newUsername" placeholder="Brukernavn">
-  <label>Passord / kode</label><input id="newPassword" placeholder="Lag en innloggingskode">
+  <label>E-post</label><input id="newEmail" type="email" placeholder="E-postadresse">
+  <label>Telefonnummer</label><input id="newPhone" placeholder="Telefonnummer">
+  <label>Brukernavn</label><input id="newUsername" placeholder="Brukernavn">
+  <label>Passord / tilgangskode</label><input id="newPassword" placeholder="Lag en kode">
   <button onclick="createAccount()">Opprett konto</button>
-  <p id="createStatus" class="muted"></p>
- </div>
- <div class="card">
-  <h2>Kontooversikt</h2>
-  <p>Alle kontoer kan også ses i Rafel.</p>
-  <button class="secondary" onclick="showPage('rafel')">Åpne Rafel</button>
+  <p id="createMessage" class="muted"></p>
  </div>
 </section>
 </main>
 </div>
 
 <script>
-const OWNER_CODE="er29ola13";
-const getAccounts=()=>JSON.parse(localStorage.getItem("robotAccounts")||"[]");
-const saveAccounts=a=>localStorage.setItem("robotAccounts",JSON.stringify(a));
-let ownerUnlocked=false;
-let currentUser=null;
-let lenses=[];
-let selected=0;
-let flash=null;
-let dragging=null;
-let phones=JSON.parse(localStorage.getItem("robotPhones")||"[]");
+const $=id=>document.getElementById(id);
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let owner=false,selected=null,selectedKind=null,phoneData={color:"#343c4d",side:"back",lenses:[],flashes:[]},currentUser=null;
+let quizState=null;
 
-function showPage(id){
- if((id==="rafel"||id==="fistrix")&&!ownerUnlocked){alert("Bare eieren har tilgang.");return}
+document.querySelectorAll(".nav").forEach(btn=>btn.addEventListener("click",()=>openPage(btn.dataset.page)));
+function openPage(id){
+ if((id==="rafel"||id==="fistrix")&&!owner)return;
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  if(id==="rafel")renderAccounts();
- if(id==="spill")updatePhone();
  if(id==="vinnere")renderWinners();
 }
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-
-function unlockOwner(){
- const v=document.getElementById("ownerCode").value;
- if(v===OWNER_CODE){
-  ownerUnlocked=true;
-  document.getElementById("ownerNav").classList.remove("hidden");
-  document.getElementById("ownerStatus").textContent="Eierfunksjoner låst opp.";
-  showPage("rafel");
- }else document.getElementById("ownerStatus").textContent="Feil kode.";
-}
-function createAccount(){
- if(!ownerUnlocked)return alert("Bare eieren kan opprette kontoer.");
- const username=document.getElementById("newUsername").value.trim();
- const password=document.getElementById("newPassword").value.trim();
- if(!username||!password){document.getElementById("createStatus").textContent="Fyll inn begge feltene.";return}
- const accounts=getAccounts();
- if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){
-  document.getElementById("createStatus").textContent="Brukernavnet finnes allerede.";return
- }
- accounts.push({username,password,plus:false,created:new Date().toLocaleDateString("no-NO")});
- saveAccounts(accounts);
- document.getElementById("newUsername").value="";
- document.getElementById("newPassword").value="";
- document.getElementById("createStatus").textContent="Konto opprettet. Gi brukernavn og kode til brukeren.";
- renderAccounts();
-}
-function renderAccounts(){
- if(!ownerUnlocked)return;
- const accounts=getAccounts();
- const html=accounts.length?accounts.map((a,i)=>`
- <div class="account">
- <b>${escapeHTML(a.username)}</b>
- <p class="muted small">Opprettet: ${escapeHTML(a.created||"Ukjent")}</p>
- <p>${a.plus?"⭐ PLUSS aktivert":"Gratis konto"}</p>
- <button onclick="togglePlus(${i})">${a.plus?"Fjern PLUSS":"Gi gratis PLUSS"}</button>
- <button class="danger" onclick="deleteAccount(${i})">Slett konto</button>
- </div>`).join(""):"Ingen kontoer er opprettet ennå.";
- document.getElementById("rafelAccounts").innerHTML=html;
-}
-function togglePlus(i){
- if(!ownerUnlocked)return;
- const a=getAccounts();if(!a[i])return;
- a[i].plus=!a[i].plus;saveAccounts(a);renderAccounts();
-}
-function deleteAccount(i){
- if(!ownerUnlocked||!confirm("Vil du slette denne kontoen?"))return;
- const a=getAccounts();a.splice(i,1);saveAccounts(a);renderAccounts();
-}
-function login(){
- const u=document.getElementById("loginUser").value.trim();
- const p=document.getElementById("loginPass").value;
- const account=getAccounts().find(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===p);
- if(!account){document.getElementById("loginStatus").textContent="Feil brukernavn eller kode.";return}
- currentUser=account.username;
- document.getElementById("loginArea").classList.add("hidden");
- document.getElementById("loggedArea").classList.remove("hidden");
- document.getElementById("loggedName").textContent="Innlogget som: "+currentUser;
- document.getElementById("loggedPlus").textContent=account.plus?"⭐ Du har PLUSS.":"Du har gratisversjonen.";
-}
-function logout(){
- currentUser=null;
- document.getElementById("loginArea").classList.remove("hidden");
- document.getElementById("loggedArea").classList.add("hidden");
- document.getElementById("loginPass").value="";
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-/* CHAT */
+function newChat(){$("messages").innerHTML='<div class="message bot">Ny chat! Hva lurer du på?</div>'}
 function addMessage(text,who){
- const el=document.createElement("div");el.className="msg "+who;el.textContent=text;
- const box=document.getElementById("messages");box.appendChild(el);box.scrollTop=box.scrollHeight;
+ const el=document.createElement("div");el.className="message "+who;el.textContent=text;$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;
 }
-function botAnswer(q){
- const s=q.toLowerCase();
+function sendMessage(){
+ const field=$("chatText"),msg=field.value.trim();if(!msg)return;
+ addMessage(msg,"user");field.value="";
+ const reply=getBotReply(msg);
+ setTimeout(()=>{addMessage(reply,"bot");},350);
+}
+function getBotReply(m){
+ const s=m.toLowerCase();
  if(s.includes("ku"))return "Ku sier må!";
  if(s.includes("gris"))return "Gris sier nøff!";
  if(s.includes("hjort"))return "Hjort sier mhr mrh!";
  if(s.includes("sau"))return "Sau sier bæhræhræ!";
  if(s.includes("qr"))return "QR sier mø!";
- if(s.includes("beste youtuber")||s.includes("beste youtube"))return "Ola Prestjordet / Gutte gruppen!";
- if(s.includes("hva heter du"))return "Jeg er PIXEL BOTT!";
- if(s.includes("hei"))return "Hei! Hva har du lyst til å snakke om?";
- return "Det var et interessant spørsmål! Jeg er PIXEL BOTT. Jeg kan svare på flere spørsmål etter hvert som kunnskapsbasen bygges ut.";
-}
-function sendChat(){
- const input=document.getElementById("chatText"),q=input.value.trim();if(!q)return;
- addMessage(q,"me");input.value="";
- setTimeout(()=>addMessage(botAnswer(q),"bot"),500);
+ if(s.includes("beste youtuber")||s.includes("beste youtube"))return "Ola Prestjordet – Gutte gruppen!";
+ if(s.includes("hei")||s.includes("hallo"))return "Hei! Hva har du lyst til å snakke om?";
+ if(s.includes("hva heter du"))return "Jeg heter PIXEL BOTT!";
+ if(s.includes("robot talk"))return "ROBOT TALK er stedet for chat, spill og PIXEL DUELL!";
+ if(s.includes("telefon"))return "Du kan bygge din egen telefon i SPILL. Prøv å flytte kameraene rundt!";
+ return "Interessant spørsmål! Jeg er PIXEL BOTT. Denne demoen har et begrenset kunnskapsbibliotek. For mer avanserte AI-svar må vi koble til en AI-tjeneste på en sikker server.";
 }
 
-/* PHONE BUILDER */
-function newPhone(){
- document.getElementById("phoneName").value="";
- document.getElementById("lensCount").value=3;
- lenses=[
- {x:20,y:20,size:35,shape:"round",ring:"#111111"},
- {x:42,y:20,size:35,shape:"round",ring:"#111111"},
- {x:20,y:42,size:35,shape:"round",ring:"#111111"}
- ];
- selected=0;flash=null;refreshLensSelect();updatePhone();
+/* Varsler i nettleseren på denne enheten */
+async function enableNotifications(){
+ if(!("Notification" in window)){alert("Denne nettleseren støtter ikke nettleservarsler.");return}
+ const permission=await Notification.requestPermission();
+ if(permission==="granted")new Notification("ROBOT TALK",{body:"Varsler er slått på på denne enheten."});
 }
-function setLensCount(){
- let n=Math.max(1,Math.min(10,Number(document.getElementById("lensCount").value)||1));
- document.getElementById("lensCount").value=n;
- while(lenses.length<n)lenses.push({x:20+(lenses.length%3)*23,y:20+Math.floor(lenses.length/3)*18,size:35,shape:"round",ring:"#111111"});
- lenses=lenses.slice(0,n);selected=Math.min(selected,n-1);refreshLensSelect();updatePhone();
-}
-function refreshLensSelect(){
- const s=document.getElementById("selectedLens");s.innerHTML="";
- lenses.forEach((l,i)=>s.add(new Option("Kamera "+(i+1),i)));
- s.value=selected;
-}
-function selectLens(){
- selected=Number(document.getElementById("selectedLens").value);
- const l=lenses[selected];if(!l)return;
- document.getElementById("lensShape").value=l.shape;
- document.getElementById("lensSize").value=l.size;
- document.getElementById("lensColor").value=l.ring;
- updatePhone();
-}
-function updateSelectedLens(){
- const l=lenses[selected];if(!l)return;
- l.shape=document.getElementById("lensShape").value;
- l.size=Number(document.getElementById("lensSize").value);
- l.ring=document.getElementById("lensColor").value;
- updatePhone();
-}
-function updatePhone(){
- const preview=document.getElementById("phonePreview");
- preview.innerHTML="";
- preview.style.background=document.getElementById("phoneColor").value;
- if(document.getElementById("phoneSide").value==="front"){
-  const screen=document.createElement("div");screen.className="phone-screen";preview.appendChild(screen);
-  const notch=document.createElement("div");notch.style.cssText="position:absolute;top:7px;left:35%;width:30%;height:18px;background:#111;border-radius:12px";preview.appendChild(notch);
- }else{
-  lenses.forEach((l,i)=>{
-   const el=document.createElement("div");el.className="lens";
-   el.style.left=l.x+"%";el.style.top=l.y+"%";
-   el.style.width=l.size+"px";el.style.height=l.size+"px";
-   el.style.borderColor=l.ring;
-   if(l.shape==="square")el.style.borderRadius="7px";
-   if(l.shape==="oval")el.style.borderRadius="50% / 35%";
-   el.dataset.index=i;el.onpointerdown=startDrag;preview.appendChild(el);
-  });
-  if(flash){
-   const f=document.createElement("div");f.style.cssText=`position:absolute;left:${flash.x}%;top:${flash.y}%;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #777`;
-   f.onpointerdown=startFlashDrag;preview.appendChild(f);
-  }
+function notifyOwner(message){
+ if("Notification" in window && Notification.permission==="granted"){
+  new Notification("Ny melding i ROBOT TALK",{body:message});
  }
 }
-function startDrag(e){e.preventDefault();dragging={type:"lens",index:Number(e.currentTarget.dataset.index)};e.currentTarget.setPointerCapture(e.pointerId)}
-function startFlashDrag(e){e.preventDefault();dragging={type:"flash"};e.currentTarget.setPointerCapture(e.pointerId)}
-document.getElementById("phonePreview").addEventListener("pointermove",e=>{
- if(!dragging)return;
- const r=e.currentTarget.getBoundingClientRect();
- const x=Math.max(0,Math.min(90,(e.clientX-r.left)/r.width*100));
- const y=Math.max(0,Math.min(90,(e.clientY-r.top)/r.height*100));
- if(dragging.type==="lens"){lenses[dragging.index].x=x;lenses[dragging.index].y=y}
- else if(flash){flash.x=x;flash.y=y}
- updatePhone();
-});
-document.getElementById("phonePreview").addEventListener("pointerup",()=>dragging=null);
-function addFlash(){flash=flash||{x:65,y:20};updatePhone()}
-function savePhone(){
- const name=document.getElementById("phoneName").value.trim();
- if(!name){document.getElementById("phoneStatus").textContent="Gi telefonen et navn først.";return}
- phones.push({name,color:document.getElementById("phoneColor").value,side:document.getElementById("phoneSide").value,lenses:JSON.parse(JSON.stringify(lenses)),flash});
- localStorage.setItem("robotPhones",JSON.stringify(phones));
- document.getElementById("phoneStatus").textContent="Telefonen er lagret!";
- showPhones();
+
+/* Telefonbygger */
+function newPhone(){
+ phoneData={color:"#343c4d",side:"back",lenses:[],flashes:[]};
+ $("phoneName").value="Min telefon";$("lensCount").value=3;
+ for(let i=0;i<3;i++)phoneData.lenses.push({x:28+i*35,y:40,size:42,type:"round",ring:"#111111"});
+ renderPhone();$("savedPhones").classList.add("hidden");
 }
-function showPhones(){
- const el=document.getElementById("savedPhones");
- el.innerHTML="<h2>📺 Mine telefoner</h2>";
- if(!phones.length){el.innerHTML+="<p class='muted'>Du har ikke lagret noen telefoner ennå.</p>";return}
- phones.forEach((p,i)=>{
-  const d=document.createElement("div");d.className="account";
-  d.innerHTML=`<b>${escapeHTML(p.name)}</b> <button class="secondary" onclick="loadPhone(${i})">Åpne</button> <button class="danger" onclick="deletePhone(${i})">Slett</button>`;
-  el.appendChild(d);
+function renderPhone(){
+ const stage=$("phone");stage.innerHTML="";stage.className="phone "+phoneData.side;
+ stage.style.background=phoneData.color;
+ if(phoneData.side==="front"){const brand=document.createElement("div");brand.className="phone-brand";brand.textContent="ROBOT";stage.appendChild(brand)}
+ phoneData.lenses.forEach((l,i)=>makeObject(stage,l,"lens",i));
+ phoneData.flashes.forEach((f,i)=>makeObject(stage,f,"flash",i));
+ renderObjectLists();
+}
+function makeObject(stage,obj,kind,index){
+ const el=document.createElement("div");el.className="phone-object "+(kind==="lens"?"lens "+obj.type:"flash");
+ if(selectedKind===kind&&selected===index)el.classList.add("selected");
+ const size=Number(obj.size);
+ el.style.width=size+"px";el.style.height=(obj.type==="pill"&&kind==="lens"?size*.62:size)+"px";
+ if(kind==="flash"){el.style.background=obj.color; if(obj.type==="dual")el.style.borderRadius="5px"}
+ if(kind==="lens")el.style.borderColor=obj.ring;
+ el.style.left=obj.x+"%";el.style.top=obj.y+"%";el.style.transform="translate(-50%,-50%)";
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();selectedKind=kind;selected=index;renderPhone();
+  const box=stage.getBoundingClientRect();
+  const move=ev=>{
+   const target=kind==="lens"?phoneData.lenses[index]:phoneData.flashes[index];
+   if(!target)return;
+   target.x=Math.max(4,Math.min(96,(ev.clientX-box.left)/box.width*100));
+   target.y=Math.max(4,Math.min(96,(ev.clientY-box.top)/box.height*100));
+   el.style.left=target.x+"%";el.style.top=target.y+"%";
+  };
+  const stop=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",stop)};
+  window.addEventListener("pointermove",move);window.addEventListener("pointerup",stop);
+ });
+ stage.appendChild(el);
+}
+function renderObjectLists(){
+ $("lensList").innerHTML="";
+ phoneData.lenses.forEach((l,i)=>{const b=document.createElement("button");b.className="secondary";b.textContent="Linse "+(i+1);b.onclick=()=>selectObject("lens",i);$("lensList").appendChild(b)});
+ $("flashList").innerHTML="";
+ phoneData.flashes.forEach((f,i)=>{const b=document.createElement("button");b.className="secondary";b.textContent="Blits "+(i+1);b.onclick=()=>selectObject("flash",i);$("flashList").appendChild(b)});
+}
+function selectObject(kind,index){
+ selectedKind=kind;selected=index;
+ $("lensSettings").classList.toggle("hidden",kind!=="lens");
+ $("flashSettings").classList.toggle("hidden",kind!=="flash");
+ if(kind==="lens"){
+  const l=phoneData.lenses[index];$("selectedLensType").value=l.type;
+  $("lensSettings").querySelector('input[type="range"]').value=l.size;
+  $("lensSettings").querySelector('input[type="color"]').value=l.ring;
+ }else{
+  const f=phoneData.flashes[index];$("flashSize").value=f.size;$("flashColor").value=f.color;
+ }
+ renderPhone();
+}
+function addLens(){
+ if(phoneData.lenses.length>=10){alert("Du kan ha maks 10 linser.");return}
+ phoneData.lenses.push({x:25+(phoneData.lenses.length%3)*30,y:35+Math.floor(phoneData.lenses.length/3)*18,size:42,type:$("lensType").value,ring:"#111111"});
+ $("lensCount").value=phoneData.lenses.length;selectObject("lens",phoneData.lenses.length-1);
+}
+function setLensCount(){
+ let n=Math.max(1,Math.min(10,Number($("lensCount").value)||1));
+ while(phoneData.lenses.length<n)addLensSilent();
+ phoneData.lenses=phoneData.lenses.slice(0,n);$("lensCount").value=n;renderPhone();
+}
+function addLensSilent(){phoneData.lenses.push({x:25+(phoneData.lenses.length%3)*30,y:35+Math.floor(phoneData.lenses.length/3)*18,size:42,type:$("lensType").value,ring:"#111111"})}
+function addFlash(){
+ const type=$("flashType").value;
+ phoneData.flashes.push({x:75,y:25+phoneData.flashes.length*15,size:22,type,color:"#ffe9a8"});
+ selectObject("flash",phoneData.flashes.length-1);
+}
+function editSelectedLens(key,value){
+ const l=phoneData.lenses[selected];if(!l)return;
+ if(key==="size")l.size=Number(value);else if(key==="type")l.type=value;else if(key==="ring")l.ring=value;
+ renderPhone();
+}
+function editSelectedFlash(key,value){
+ const f=phoneData.flashes[selected];if(!f)return;
+ f[key]=key==="size"?Number(value):value;renderPhone();
+}
+function deleteSelected(){
+ if(selectedKind==="lens")phoneData.lenses.splice(selected,1);
+ if(selectedKind==="flash")phoneData.flashes.splice(selected,1);
+ selected=null;selectedKind=null;
+ $("lensCount").value=phoneData.lenses.length;
+ $("lensSettings").classList.add("hidden");$("flashSettings").classList.add("hidden");renderPhone();
+}
+function updatePhoneStyle(){phoneData.color=$("phoneColor").value;renderPhone()}
+function changeSide(){phoneData.side=$("phoneSide").value;renderPhone()}
+function savePhone(){
+ const name=$("phoneName").value.trim();if(!name){alert("Gi telefonen et navn først.");return}
+ const list=read("rt_phones",[]);
+ list.push({id:Date.now(),name,data:phoneData});
+ write("rt_phones",list);alert("Telefonen er lagret på denne enheten!");showSavedPhones();
+}
+function showSavedPhones(){
+ $("savedPhones").classList.remove("hidden");
+ const list=read("rt_phones",[]);$("savedPhoneList").innerHTML="";
+ if(!list.length){$("savedPhoneList").textContent="Ingen lagrede telefoner ennå.";return}
+ list.forEach(p=>{
+  const row=document.createElement("div");row.className="row card";
+  const name=document.createElement("b");name.textContent=p.name;
+  const load=document.createElement("button");load.textContent="Åpne";load.onclick=()=>{phoneData=p.data;$("phoneName").value=p.name;$("phoneColor").value=phoneData.color;$("phoneSide").value=phoneData.side;$("lensCount").value=phoneData.lenses.length;renderPhone()};
+  const del=document.createElement("button");del.className="danger";del.textContent="Slett";del.onclick=()=>{write("rt_phones",read("rt_phones",[]).filter(x=>x.id!==p.id));showSavedPhones()};
+  row.append(name,load,del);$("savedPhoneList").appendChild(row);
  });
 }
-function loadPhone(i){
- const p=phones[i];if(!p)return;
- document.getElementById("phoneName").value=p.name;
- document.getElementById("phoneColor").value=p.color;
- document.getElementById("phoneSide").value=p.side;
- lenses=JSON.parse(JSON.stringify(p.lenses));flash=p.flash;selected=0;
- document.getElementById("lensCount").value=lenses.length;
- refreshLensSelect();updatePhone();
-}
-function deletePhone(i){phones.splice(i,1);localStorage.setItem("robotPhones",JSON.stringify(phones));showPhones()}
 newPhone();
 
 /* PIXEL DUELL – lokal quizdemo */
 const questions=[
  {q:"Hva er hovedstaden i Norge?",a:["Oslo","Bergen","Trondheim"],correct:0},
- {q:"Hvor mange dager er det i en uke?",a:["5","7","10"],correct:1},
- {q:"Hvilken planet bor vi på?",a:["Mars","Venus","Jorda"],correct:2},
+ {q:"Hvilken planet bor vi på?",a:["Mars","Jorda","Venus"],correct:1},
+ {q:"Hvor mange dager er det i en uke?",a:["5","6","7"],correct:2},
  {q:"Hva heter Norges lengste elv?",a:["Glomma","Lågen","Drammenselva"],correct:0},
- {q:"Hva er 8 × 7?",a:["54","56","64"],correct:1}
+ {q:"Hvilket dyr sier nøff?",a:["Ku","Gris","Sau"],correct:1},
+ {q:"Hva er 8 × 7?",a:["54","56","64"],correct:1},
+ {q:"Hvilket hav ligger vest for Norge?",a:["Stillehavet","Atlanterhavet","Indiahavet"],correct:1},
+ {q:"Hva trenger planter fra sola?",a:["Lys","Snø","Stein"],correct:0},
+ {q:"Hvor mange minutter er det i en time?",a:["30","60","100"],correct:1},
+ {q:"Hva er vannets kjemiske formel?",a:["CO2","H2O","O2"],correct:1}
 ];
-let qIndex=0,score=0;
-function startQuiz(){
- qIndex=0;score=0;showQuestion();
+function saveClass(){write("rt_class",{school:$("school").value,className:$("className").value});alert("Klasseinformasjonen er lagret lokalt.")}
+function startQuiz(name){
+ quizState={name,index:0,points:0,day:1};
+ renderQuiz();
 }
-function showQuestion(){
- const area=document.getElementById("quizArea");
- if(qIndex>=questions.length){
-  const old=Number(localStorage.getItem("duelScore")||0);
-  localStorage.setItem("duelScore",String(Math.min(1000,old+score)));
-  area.innerHTML="<div class='card'><h2>Quiz ferdig!</h2><p>Du fikk "+score+" poeng i denne demo-runden.</p></div>";
-  document.getElementById("duelScore").textContent="Dine poeng: "+localStorage.getItem("duelScore");
-  return;
- }
- const q=questions[qIndex];
- area.innerHTML=`<div class="card"><p>Spørsmål ${qIndex+1} av ${questions.length}</p><h2>${q.q}</h2>${q.a.map((a,i)=>`<button class="secondary" style="display:block;width:100%;margin:7px 0" onclick="answerQuiz(${i})">${a}</button>`).join("")}</div>`;
+function renderQuiz(){
+ const box=$("quizBox");box.classList.remove("hidden");
+ const q=questions[quizState.index];
+ box.innerHTML="<h2>"+quizState.name+"</h2><p>Dag "+quizState.day+" av 10 · Spørsmål "+(quizState.index+1)+" av 10</p><h3>"+q.q+"</h3>";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button");b.className="secondary";b.style.display="block";b.style.margin="8px 0";b.style.width="100%";b.textContent=answer;
+  b.onclick=()=>answerQuiz(i);box.appendChild(b);
+ });
 }
-function answerQuiz(i){
- if(i===questions[qIndex].correct)score+=20;
- qIndex++;showQuestion();
+function answerQuiz(choice){
+ const q=questions[quizState.index];if(choice===q.correct)quizState.points+=10;
+ quizState.index++;
+ if(quizState.index>=questions.length){
+  const total=quizState.points;
+  const scores=read("rt_scores",[]);scores.push({name:quizState.name,points:total,day:quizState.day,school:read("rt_class",{}).school||"Ukjent skole",className:read("rt_class",{}).className||"Ukjent klasse"});
+  write("rt_scores",scores);
+  $("quizBox").innerHTML="<h2>Runden er ferdig!</h2><p>Du fikk "+total+" av 100 poeng.</p><button onclick=\"saveWinner()\">Registrer demoresultat som vinner</button><button class='secondary' onclick=\"startQuiz('"+quizState.name+"')\">Spill igjen</button>";
+ }else renderQuiz();
+}
+function saveWinner(){
+ const s=read("rt_scores",[]).slice(-1)[0];const winners=read("rt_winners",[]);
+ winners.push({school:s.school,className:s.className,duel:s.name,year:new Date().getFullYear(),points:s.points});
+ write("rt_winners",winners);$("quizBox").innerHTML+="<p>Resultatet er lagt til i den lokale vinnerlisten.</p>";
 }
 function renderWinners(){
- const winners=JSON.parse(localStorage.getItem("robotWinners")||"[]");
- document.getElementById("winnersList").innerHTML=winners.length?winners.map(w=>`<p>${escapeHTML(w.className)} – ${escapeHTML(w.duel)} – ${escapeHTML(w.year)}</p>`).join(""):"Ingen vinnere er lagt inn ennå.";
+ const w=read("rt_winners",[]);$("winnersList").innerHTML="";
+ if(!w.length){$("winnersList").textContent="Ingen vinnere registrert ennå.";return}
+ w.forEach(x=>{const p=document.createElement("p");p.textContent=x.className+" – "+x.school+" – "+x.duel+" – "+x.year+" ("+x.points+" poeng)";$("winnersList").appendChild(p)});
 }
-document.getElementById("duelScore").textContent="Dine poeng: "+(localStorage.getItem("duelScore")||0);
+
+/* Kontoer og eierdemo */
+function accounts(){return read("rt_accounts",[])}
+function login(){
+ const u=$("loginUser").value.trim(),p=$("loginPass").value;
+ const a=accounts().find(x=>x.username===u&&x.password===p);
+ if(!a){alert("Feil brukernavn eller passord.");return}
+ currentUser=a;showLoginState();
+}
+function showLoginState(){
+ $("loggedOut").classList.toggle("hidden",!!currentUser);
+ $("loggedIn").classList.toggle("hidden",!currentUser);
+ $("accountName").textContent=currentUser?"Logget inn som "+currentUser.username:"";
+}
+function logout(){currentUser=null;showLoginState()}
+function unlockOwner(){
+ if($("ownerCode").value==="er29ola13"){
+  owner=true;$("ownerNav").classList.remove("hidden");$("ownerMessage").textContent="Eierområdet er åpnet.";
+ }else $("ownerMessage").textContent="Koden stemmer ikke.";
+}
+function createAccount(){
+ if(!owner)return;
+ const username=$("newUsername").value.trim(),password=$("newPassword").value;
+ if(!username||!password){$("createMessage").textContent="Skriv inn brukernavn og passord.";return}
+ const list=accounts();if(list.some(a=>a.username.toLowerCase()===username.toLowerCase())){$("createMessage").textContent="Brukernavnet er allerede i bruk.";return}
+ list.push({username,password,email:$("newEmail").value,phone:$("newPhone").value,pluss:false});
+ write("rt_accounts",list);$("createMessage").textContent="Konto opprettet lokalt. Gi brukeren brukernavn og kode.";
+ $("newEmail").value="";$("newPhone").value="";$("newUsername").value="";$("newPassword").value="";
+}
+function renderAccounts(){
+ const list=accounts();$("accountList").innerHTML="";
+ if(!list.length){$("accountList").textContent="Ingen kontoer opprettet ennå.";return}
+ list.forEach((a,i)=>{
+  const row=document.createElement("div");row.className="card";
+  const info=document.createElement("p");info.textContent=a.username+" · "+(a.email||"Ingen e-post")+" · PLUSS: "+(a.pluss?"Ja":"Nei");
+  const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=a.pluss?"Fjern gratis PLUSS":"Gi gratis PLUSS";
+  toggle.onclick=()=>{const all=accounts();all[i].pluss=!all[i].pluss;write("rt_accounts",all);renderAccounts()};
+  row.append(info,toggle);$("accountList").appendChild(row);
+ });
+}
+showLoginState();
 </script>
 </body>
 </html>
